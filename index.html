@@ -1,17 +1,198 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sunny Side Bookings</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sunny Side Bookings</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #fff4e6;
+  margin: 0;
+  color: #432d20;
+}
+
+header {
+  background: #75452e;
+  color: white;
+  text-align: center;
+  padding: 25px;
+}
+
+.container {
+  max-width: 450px;
+  margin: 30px auto;
+  padding: 25px;
+  background: white;
+  border-radius: 12px;
+}
+
+label {
+  display: block;
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin-top: 7px;
+  box-sizing: border-box;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 20px;
+  background: #75452e;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+#confirmation {
+  display: none;
+  margin-top: 20px;
+  background: #e4f5e5;
+  padding: 15px;
+}
+</style>
 </head>
+
 <body>
-  <h1>Sunny Side Grooming</h1>
-  <p>Friendly grooming appointments in your neighborhood.</p>
 
-  <h2>Hours</h2>
-  <p>Monday–Saturday, 9am–5pm</p>
+<header>
+  <h1>Sunny Side Bookings</h1>
+  <p>Welcome! Reserve your restaurant table.</p>
+</header>
 
-  <a href="mailto:hello@example.com">Contact us to book</a>
+<div class="container">
+
+<h2>Book Your Table</h2>
+
+<form id="bookingForm">
+
+<label>Customer Name</label>
+<input type="text" id="name" required>
+
+<label>Phone Number</label>
+<input type="tel" id="phone"
+pattern="[0-9]{10}" required
+placeholder="Enter 10 digit number">
+
+<label>Booking Date</label>
+<input type="date" id="date" required>
+
+<label>Number of Guests</label>
+<select id="guests" required>
+<option value="">Select guests</option>
+<option value="1">1 Guest</option>
+<option value="2">2 Guests</option>
+<option value="3">3 Guests</option>
+<option value="4">4 Guests</option>
+<option value="5">5 Guests</option>
+<option value="6">6 Guests</option>
+</select>
+
+<label>Select Restaurant Table</label>
+<select id="table" required>
+<option value="">Choose a table</option>
+<option value="Table 1">Table 1</option>
+<option value="Table 2">Table 2</option>
+<option value="Table 3">Table 3</option>
+<option value="Table 4">Table 4</option>
+<option value="Table 5">Table 5</option>
+</select>
+
+<label>Booking Time</label>
+<select id="time" required>
+<option value="">Select time</option>
+<option>11:00 AM</option>
+<option>12:00 PM</option>
+<option>01:00 PM</option>
+<option>02:00 PM</option>
+<option>06:00 PM</option>
+<option>07:00 PM</option>
+<option>08:00 PM</option>
+<option>09:00 PM</option>
+</select>
+
+<button type="submit">Book My Table</button>
+
+</form>
+
+<div id="confirmation" role="status"></div>
+
+</div>
+
+<script>
+const dateInput = document.getElementById("date");
+
+function getToday() {
+  const now = new Date();
+  return new Date(
+    now.getTime() - now.getTimezoneOffset() * 60000
+  ).toISOString().split("T")[0];
+}
+
+dateInput.min = getToday();
+
+document.getElementById("bookingForm")
+.addEventListener("submit", function(event) {
+
+  event.preventDefault();
+
+  const booking = {
+    name: document.getElementById("name").value,
+    phone: document.getElementById("phone").value,
+    date: dateInput.value,
+    guests: document.getElementById("guests").value,
+    table: document.getElementById("table").value,
+    time: document.getElementById("time").value
+  };
+
+  if (booking.date < getToday()) {
+    alert("Please select a valid date.");
+    return;
+  }
+
+  const bookings = JSON.parse(
+    localStorage.getItem("sunnyBookings") || "[]"
+  );
+
+  const exists = bookings.some(item =>
+    item.date === booking.date &&
+    item.time === booking.time &&
+    item.table === booking.table
+  );
+
+  if (exists) {
+    alert("This table is already booked!");
+    return;
+  }
+
+  bookings.push(booking);
+
+  localStorage.setItem(
+    "sunnyBookings",
+    JSON.stringify(bookings)
+  );
+
+  const result = document.getElementById("confirmation");
+
+  result.style.display = "block";
+  result.textContent =
+    "Booking successful! Name: " + booking.name +
+    ", Date: " + booking.date +
+    ", Time: " + booking.time +
+    ", Guests: " + booking.guests +
+    ", Table: " + booking.table;
+
+  this.reset();
+});
+
+</script>
+
 </body>
 </html>
